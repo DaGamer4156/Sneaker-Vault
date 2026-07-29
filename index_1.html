@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4A8FC2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Vault">
+<title>THE VAULT — Sneaker Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#7DB9E8;
+    --sky-deep:#3E77AC;
+    --ink:#13203a;
+    --ink2:#14233A;
+    --paper:#FFFFFF;
+    --paper-2:#E9F3FC;
+    --bred:#D62839;
+    --bred-dim:rgba(214,40,57,.15);
+    --royal:#1D3557;
+    --green:#2F8F4E;
+    --green-dim:rgba(47,143,78,.12);
+    --concrete:#4A6382;
+    --line: rgba(19,32,58,0.14);
+    --line-strong: rgba(19,32,58,0.32);
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: linear-gradient(180deg, var(--sky-deep), var(--sky) 340px, var(--sky) 100%);
+    background-attachment:fixed;
+    color:var(--ink2);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+  ::selection{background:var(--bred); color:#fff;}
+
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.05; mix-blend-mode:overlay;
+    background-image: repeating-linear-gradient(0deg, #fff 0px, transparent 1px, transparent 2px);
+  }
+
+  header{
+    position:relative; z-index:1;
+    padding:32px 28px 20px;
+    max-width:1180px; margin:0 auto;
+  }
+  .brandrow{display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap;}
+  .wordmark{
+    font-family:'Archivo Black',sans-serif;
+    font-size:clamp(28px,5vw,44px);
+    letter-spacing:-0.02em;
+    line-height:0.95;
+    display:flex; align-items:center; gap:12px;
+    color:var(--ink2);
+  }
+  .wordmark .swoosh-dot{
+    width:14px;height:14px;border-radius:50%;
+    background:var(--bred); display:inline-block;
+    box-shadow:0 0 14px rgba(214,40,57,.55);
+  }
+  .tagline{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--royal); margin-top:6px; opacity:.85;
+  }
+  .headerctas{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .tabbtn{
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.08em;
+    text-transform:uppercase; padding:11px 18px; border-radius:2px;
+    border:1px solid var(--line-strong); background:var(--paper); color:var(--concrete);
+    cursor:pointer; transition:all .15s ease;
+  }
+  .tabbtn.active{background:var(--ink2); color:#fff; border-color:var(--ink2);}
+  .tabbtn:hover:not(.active){border-color:var(--ink2); color:var(--ink2);}
+  .addbtn{
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.08em;
+    text-transform:uppercase; padding:11px 20px; border-radius:2px;
+    border:1px solid var(--bred); background:var(--bred); color:#fff;
+    cursor:pointer; transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .addbtn:hover{transform:translateY(-1px); box-shadow:0 6px 20px -6px var(--bred);}
+
+  .shelf{
+    max-width:1180px; margin:22px auto 0; padding:0 28px;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px;
+    background:var(--line-strong); border:1px solid var(--line-strong); position:relative; z-index:1;
+  }
+  .stat{ background:var(--paper); padding:16px 18px; }
+  .stat .label{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--concrete); margin-bottom:8px;
+  }
+  .stat .value{ font-family:'Archivo Black',sans-serif; font-size:24px; letter-spacing:-0.01em; color:var(--ink2);}
+  .stat .value.up{color:var(--green);}
+  .stat .value.down{color:var(--bred);}
+
+  .toolbar{
+    max-width:1180px; margin:24px auto 0; padding:0 28px;
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center; position:relative; z-index:1;
+  }
+  .search{
+    flex:1 1 220px; background:var(--paper); border:1px solid var(--line-strong);
+    color:var(--ink2); font-family:'Inter',sans-serif; font-size:14px;
+    padding:11px 14px; border-radius:2px; outline:none;
+  }
+  .search:focus{border-color:var(--bred);}
+  .search::placeholder{color:var(--concrete);}
+  select.sortsel{
+    background:var(--paper); border:1px solid var(--line-strong); color:var(--ink2);
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:11px 12px; border-radius:2px; outline:none;
+  }
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.06em;
+    padding:9px 13px; border-radius:20px; border:1px solid var(--line-strong);
+    background:var(--paper); color:var(--concrete); cursor:pointer; transition:all .15s ease; white-space:nowrap;
+  }
+  .chip.active{background:var(--royal); border-color:var(--royal); color:#fff;}
+  .chip:hover:not(.active){border-color:var(--ink2); color:var(--ink2);}
+
+  .grid{
+    max-width:1180px; margin:28px auto; padding:0 28px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px;
+    position:relative; z-index:1;
+  }
+
+  .box{
+    background:var(--paper); border:1px solid var(--line-strong); border-radius:5px;
+    cursor:pointer; overflow:hidden; position:relative;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .box:hover{transform:translateY(-4px); border-color:var(--ink2); box-shadow:0 16px 32px -14px rgba(19,32,58,.35);}
+  .box.wishlist{border-style:dashed;}
+  .box-photo{
+    width:100%; height:130px; background-size:cover; background-position:center;
+    border-bottom:2px dashed var(--line-strong); background-color:var(--paper-2);
+  }
+  .box-lid{
+    background:linear-gradient(180deg, var(--paper-2), var(--paper));
+    padding:14px 14px 10px; border-bottom:2px dashed var(--line-strong);
+    display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
+  }
+  .box-brand{
+    font-family:'Archivo Black',sans-serif; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--royal);
+  }
+  .box-stamp{
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:4px 8px; border-radius:2px; color:#fff;
+  }
+  .stamp-DS{background:var(--green);}
+  .stamp-VNDS{background:var(--royal);}
+  .stamp-Used{background:var(--concrete);}
+  .stamp-Beaters{background:var(--ink2);}
+  .stamp-WANT{background:var(--bred);}
+
+  .box-body{padding:14px;}
+  .box-model{font-family:'Archivo Black',sans-serif; font-size:17px; line-height:1.15; margin-bottom:3px; color:var(--ink2);}
+  .box-colorway{font-size:12.5px; color:var(--concrete); margin-bottom:12px;}
+
+  .box-metarow{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink2);
+    padding-top:10px; border-top:1px solid var(--line);
+  }
+  .box-size{background:var(--paper-2); padding:4px 8px; border-radius:2px; border:1px solid var(--line-strong); color:var(--ink2);}
+  .box-value{font-weight:700;}
+  .box-value.up{color:var(--green);}
+  .box-value.down{color:var(--bred);}
+
+  .barcode{display:flex; align-items:flex-end; gap:1.5px; height:20px; margin:10px 0 4px; opacity:0.65;}
+  .barcode span{background:var(--ink2); display:block; width:2px;}
+
+  .box-sku{
+    font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:0.05em; color:var(--concrete);
+    margin-top:6px;
+  }
+
+  .ownedBtn{
+    margin-top:12px; width:100%; font-family:'JetBrains Mono',monospace; font-size:10.5px;
+    letter-spacing:.06em; text-transform:uppercase; padding:10px; border-radius:2px;
+    border:1px solid var(--green); color:var(--green); background:var(--green-dim); cursor:pointer;
+    transition:all .15s ease;
+  }
+  .ownedBtn:hover{background:var(--green); color:#fff;}
+
+  .empty{
+    grid-column:1/-1; text-align:center; padding:70px 20px; color:var(--royal);
+    font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:0.04em;
+    background:rgba(255,255,255,.5); border:1px dashed var(--line-strong); border-radius:6px;
+  }
+  .empty b{color:var(--ink2); font-family:'Archivo Black',sans-serif; display:block; font-size:18px; margin-bottom:10px; letter-spacing:0;}
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,20,35,0.55); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--paper); border:1px solid var(--line-strong); border-radius:6px;
+    width:100%; max-width:560px; max-height:88vh; overflow-y:auto;
+    animation:pop .18s ease;
+  }
+  @keyframes pop{from{transform:scale(.97); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .modal-head{
+    padding:18px 22px; border-bottom:2px dashed var(--line-strong);
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--paper-2);
+  }
+  .modal-title{font-family:'Archivo Black',sans-serif; font-size:16px; letter-spacing:0.02em; text-transform:uppercase; color:var(--ink2);}
+  .closebtn{background:none; border:none; color:var(--concrete); font-size:20px; cursor:pointer; line-height:1;}
+  .closebtn:hover{color:var(--ink2);}
+  .modal-body{padding:20px 22px;}
+  .formgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field.full{grid-column:1/-1;}
+  .field label{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--concrete);
+  }
+  .field input, .field select, .field textarea{
+    background:var(--paper); border:1px solid var(--line-strong); color:var(--ink2);
+    font-family:'Inter',sans-serif; font-size:14px; padding:10px 11px; border-radius:2px; outline:none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--bred);}
+  .field textarea{resize:vertical; min-height:60px; font-family:'Inter',sans-serif;}
+
+  .photoRow{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .imgPreview{width:90px; height:90px; object-fit:cover; border-radius:4px; border:1px solid var(--line-strong); display:none;}
+  .photoBtns{display:flex; gap:8px; flex-wrap:wrap;}
+
+  .modal-foot{
+    padding:16px 22px 22px; display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;
+  }
+  .modal-foot-left{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:11px 16px; border-radius:2px; cursor:pointer; border:1px solid var(--line-strong);
+    background:var(--paper); color:var(--ink2); transition:all .15s ease;
+  }
+  .btn.primary{background:var(--bred); border-color:var(--bred); color:#fff;}
+  .btn.primary:hover{box-shadow:0 6px 20px -6px var(--bred);}
+  .btn.danger{color:var(--bred); border-color:var(--bred); background:var(--paper);}
+  .btn.danger.stage1{background:var(--bred-dim);}
+  .btn.danger.stage2{background:var(--bred); color:#fff; animation:shake .35s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);} 25%{transform:translateX(-3px);} 75%{transform:translateX(3px);}}
+  .btn.move{color:var(--green); border-color:var(--green);}
+  .btn.move:hover{background:var(--green); color:#fff;}
+  .btn:hover:not(.primary):not(.danger):not(.move){border-color:var(--ink2);}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink2); color:#fff; font-family:'JetBrains Mono',monospace;
+    font-size:12px; letter-spacing:0.05em; padding:12px 20px; border-radius:4px;
+    opacity:0; pointer-events:none; transition:all .25s ease; z-index:60; text-align:center; max-width:90vw;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  footer.foot{
+    max-width:1180px; margin:10px auto 0; padding:0 28px;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--royal); opacity:.75; text-align:center;
+  }
+
+  @media (max-width:520px){
+    .formgrid{grid-template-columns:1fr;}
+    header{padding:24px 16px 16px;}
+    .shelf, .toolbar, .grid, footer.foot{padding-left:16px; padding-right:16px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="brandrow">
+    <div>
+      <div class="wordmark"><span class="swoosh-dot"></span>THE VAULT</div>
+      <div class="tagline" id="taglineText">Loading collection…</div>
+    </div>
+    <div class="headerctas">
+      <button class="tabbtn active" id="tabCollection">Collection</button>
+      <button class="tabbtn" id="tabWishlist">Wishlist</button>
+      <button class="addbtn" id="openAdd">+ Add Pair</button>
+    </div>
+  </div>
+</header>
+
+<div class="shelf" id="statShelf"></div>
+
+<div class="toolbar">
+  <input class="search" id="searchInput" placeholder="Search model, colorway, or SKU…">
+  <select class="sortsel" id="sortSel">
+    <option value="added_desc">Recently added</option>
+    <option value="value_desc">Value: high to low</option>
+    <option value="value_asc">Value: low to high</option>
+    <option value="name_asc">Name: A-Z</option>
+    <option value="date_desc">Purchase date: newest</option>
+  </select>
+  <div class="chips" id="brandChips"></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer class="foot" id="footNote">Autosaves to this device</footer>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Add a pair</div>
+      <button class="closebtn" id="closeModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="formgrid">
+        <div class="field full">
+          <label>Photo</label>
+          <div class="photoRow">
+            <img id="imgPreview" class="imgPreview">
+            <div class="photoBtns">
+              <input type="file" id="f_image" accept="image/*" style="display:none;">
+              <button type="button" class="btn" id="pickImageBtn">Choose photo</button>
+              <button type="button" class="btn" id="removeImageBtn" style="display:none;">Remove photo</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Brand</label>
+          <select id="f_brand">
+            <option>Nike</option>
+            <option>Air Jordan</option>
+            <option>Nike SB</option>
+            <option>Converse</option>
+            <option>Nike ACG</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Condition</label>
+          <select id="f_condition">
+            <option>DS</option>
+            <option>VNDS</option>
+            <option>Used</option>
+            <option>Beaters</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Model name</label>
+          <input id="f_model" placeholder="e.g. Air Jordan 4 Retro">
+        </div>
+        <div class="field full">
+          <label>Colorway</label>
+          <input id="f_colorway" placeholder="e.g. University Blue">
+        </div>
+        <div class="field">
+          <label>Size (US)</label>
+          <input id="f_size" placeholder="e.g. 6.5Y" type="text">
+        </div>
+        <div class="field">
+          <label>Style / SKU code</label>
+          <input id="f_sku" placeholder="e.g. FV5029-006">
+        </div>
+        <div class="field">
+          <label>Purchase price ($)</label>
+          <input id="f_paid" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>Estimated value ($)</label>
+          <input id="f_value" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>Purchase date</label>
+          <input id="f_date" type="date">
+        </div>
+        <div class="field">
+          <label>Box status</label>
+          <select id="f_box">
+            <option>Original box</option>
+            <option>No box</option>
+            <option>Damaged box</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Notes</label>
+          <textarea id="f_notes" placeholder="Where you got them, retailer, story…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="modal-foot-left">
+        <button class="btn danger" id="deleteBtn" style="display:none;">Remove pair</button>
+        <button class="btn move" id="moveOwnedBtn" style="display:none;">I already have this pair</button>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" id="cancelBtn">Cancel</button>
+        <button class="btn primary" id="saveBtn">Save pair</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'vault:pairs';
+  let pairs = [];
+  let currentTab = 'collection';
+  let editingId = null;
+  let activeBrandFilter = 'All';
+  let pendingImage = null;
+  let deleteStage = 0;
+  const deleteLabels = ['Remove pair','Tap again to confirm','Last tap — deletes for good'];
+
+  const $ = id => document.getElementById(id);
+  const grid = $('grid');
+  const statShelf = $('statShelf');
+  const brandChips = $('brandChips');
+  const overlay = $('overlay');
+  const toastEl = $('toast');
+
+  function uid(){ return 'p_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=>toastEl.classList.remove('show'), 2400);
+  }
+
+  // ---------- storage ----------
+  async function loadData(){
+    if(!window.storage){
+      $('footNote').textContent = 'Storage unavailable in this view — changes will not be saved';
+      pairs = [];
+      render();
+      return;
+    }
+    try{
+      const res = await window.storage.get(STORAGE_KEY);
+      pairs = res && res.value ? JSON.parse(res.value) : [];
+    }catch(e){
+      pairs = [];
+    }
+    render();
+  }
+
+  async function saveData(){
+    if(!window.storage){
+      showToast('Storage unavailable — this will not be saved');
+      return false;
+    }
+    try{
+      const result = await window.storage.set(STORAGE_KEY, JSON.stringify(pairs));
+      if(!result){ showToast('Save failed — try again'); return false; }
+      $('footNote').textContent = 'Autosaves to this device';
+      return true;
+    }catch(e){
+      showToast('Save failed — try again');
+      return false;
+    }
+  }
+
+  // ---------- image handling ----------
+  function resizeImage(file){
+    return new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onload = function(e){
+        const img = new Image();
+        img.onload = function(){
+          const maxDim = 480;
+          let w = img.width, h = img.height;
+          if(w > h){ if(w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; } }
+          else { if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; } }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = function(){ reject(new Error('bad image')); };
+        img.src = e.target.result;
+      };
+      reader.onerror = function(){ reject(new Error('read failed')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function updateImagePreview(){
+    const prev = $('imgPreview');
+    const removeBtn = $('removeImageBtn');
+    if(pendingImage){
+      prev.src = pendingImage;
+      prev.style.display = 'block';
+      removeBtn.style.display = 'inline-block';
+    }else{
+      prev.style.display = 'none';
+      removeBtn.style.display = 'none';
+    }
+  }
+
+  // ---------- barcode ----------
+  function barcodeHTML(seed){
+    let hash = 0;
+    for(let i=0;i<seed.length;i++){ hash = (hash*31 + seed.charCodeAt(i)) & 0xffffffff; }
+    let bars = '';
+    for(let i=0;i<26;i++){
+      hash = (hash*1103515245 + 12345) & 0x7fffffff;
+      const h = 6 + (hash % 15);
+      bars += '<span style="height:' + h + 'px"></span>';
+    }
+    return bars;
+  }
+
+  function fmtMoney(n){
+    n = Number(n)||0;
+    return '$' + n.toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
+  }
+
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function getBrandList(){
+    const src = pairs.filter(p => currentTab==='collection' ? !p.wishlist : p.wishlist);
+    const set = new Set(src.map(p=>p.brand));
+    return ['All'].concat(Array.from(set));
+  }
+
+  function renderChips(){
+    const list = getBrandList();
+    brandChips.innerHTML = '';
+    list.forEach(function(b){
+      const chip = document.createElement('button');
+      chip.className = 'chip' + (activeBrandFilter===b ? ' active':'');
+      chip.textContent = b;
+      chip.onclick = function(){ activeBrandFilter = b; render(); };
+      brandChips.appendChild(chip);
+    });
+  }
+
+  function renderStats(){
+    const owned = pairs.filter(p=>!p.wishlist);
+    const totalPairs = owned.length;
+    const totalSpent = owned.reduce(function(s,p){ return s+(Number(p.paid)||0); },0);
+    const totalValue = owned.reduce(function(s,p){ return s+(Number(p.value)||0); },0);
+    const gain = totalValue - totalSpent;
+    const mostValuable = owned.slice().sort(function(a,b){ return (Number(b.value)||0)-(Number(a.value)||0); })[0];
+
+    statShelf.innerHTML =
+      '<div class="stat"><div class="label">Pairs owned</div><div class="value">' + totalPairs + '</div></div>' +
+      '<div class="stat"><div class="label">Total invested</div><div class="value">' + fmtMoney(totalSpent) + '</div></div>' +
+      '<div class="stat"><div class="label">Est. collection value</div><div class="value">' + fmtMoney(totalValue) + '</div></div>' +
+      '<div class="stat"><div class="label">Gain / loss</div><div class="value ' + (gain>=0?'up':'down') + '">' + (gain>=0?'+':'-') + fmtMoney(Math.abs(gain)) + '</div></div>' +
+      '<div class="stat"><div class="label">Most valuable</div><div class="value" style="font-size:14px; line-height:1.3;">' + (mostValuable ? escapeHTML(mostValuable.model) : '—') + '</div></div>';
+  }
+
+  function sortList(list){
+    const val = $('sortSel').value;
+    const copy = list.slice();
+    if(val==='value_desc') copy.sort(function(a,b){ return (Number(b.value)||0)-(Number(a.value)||0); });
+    else if(val==='value_asc') copy.sort(function(a,b){ return (Number(a.value)||0)-(Number(b.value)||0); });
+    else if(val==='name_asc') copy.sort(function(a,b){ return a.model.localeCompare(b.model); });
+    else if(val==='date_desc') copy.sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    else copy.sort(function(a,b){ return (b.added||0)-(a.added||0); });
+    return copy;
+  }
+
+  function render(){
+    renderStats();
+    renderChips();
+    $('taglineText').textContent = currentTab==='collection'
+      ? 'Nike, Jordan, SB, Converse — the personal archive'
+      : 'The next pickups on deck';
+
+    let list = pairs.filter(function(p){ return currentTab==='collection' ? !p.wishlist : p.wishlist; });
+    if(activeBrandFilter !== 'All') list = list.filter(function(p){ return p.brand===activeBrandFilter; });
+    const q = $('searchInput').value.trim().toLowerCase();
+    if(q) list = list.filter(function(p){
+      return (p.model||'').toLowerCase().indexOf(q)>-1 ||
+             (p.colorway||'').toLowerCase().indexOf(q)>-1 ||
+             (p.sku||'').toLowerCase().indexOf(q)>-1;
+    });
+    list = sortList(list);
+
+    grid.innerHTML = '';
+    if(list.length===0){
+      const emptyHeadline = currentTab==='collection' ? 'The rack is empty' : 'No wishlist pairs yet';
+      const emptyBody = currentTab==='collection' ? 'Add your first pair to start the archive.' : 'Add pairs you are chasing next.';
+      grid.innerHTML = '<div class="empty"><b>' + emptyHeadline + '</b>' + emptyBody + '</div>';
+      return;
+    }
+
+    list.forEach(function(p){
+      const card = document.createElement('div');
+      card.className = 'box' + (p.wishlist ? ' wishlist':'');
+      const gain = (Number(p.value)||0) - (Number(p.paid)||0);
+      const stampClass = p.wishlist ? 'stamp-WANT' : ('stamp-'+p.condition);
+      const stampText = p.wishlist ? 'WANT' : p.condition;
+
+      let html = '';
+      if(p.image){
+        html += '<div class="box-photo" style="background-image:url(\'' + p.image + '\')"></div>';
+      }
+      html += '<div class="box-lid"><div class="box-brand">' + escapeHTML(p.brand) + '</div><div class="box-stamp ' + stampClass + '">' + stampText + '</div></div>';
+      html += '<div class="box-body">';
+      html += '<div class="box-model">' + escapeHTML(p.model||'Untitled') + '</div>';
+      html += '<div class="box-colorway">' + escapeHTML(p.colorway||'') + '</div>';
+      html += '<div class="barcode">' + barcodeHTML(p.sku||p.model||'x') + '</div>';
+      html += '<div class="box-sku">' + (p.sku ? 'SKU ' + escapeHTML(p.sku) : '') + '</div>';
+      html += '<div class="box-metarow"><span class="box-size">US ' + escapeHTML(p.size||'—') + '</span>';
+      html += p.wishlist
+        ? '<span class="box-value">' + fmtMoney(p.value) + '</span>'
+        : '<span class="box-value ' + (gain>=0?'up':'down') + '">' + fmtMoney(p.value) + '</span>';
+      html += '</div>';
+      if(p.wishlist){
+        html += '<button class="ownedBtn" type="button">✓ I already have this pair</button>';
+      }
+      html += '</div>';
+      card.innerHTML = html;
+
+      card.onclick = function(){ openModal(p.id); };
+      const ownedBtn = card.querySelector('.ownedBtn');
+      if(ownedBtn){
+        ownedBtn.onclick = function(e){ e.stopPropagation(); markOwned(p.id); };
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function markOwned(id){
+    const idx = pairs.findIndex(function(x){ return x.id===id; });
+    if(idx<0) return;
+    pairs[idx].wishlist = false;
+    if(!pairs[idx].date){ pairs[idx].date = new Date().toISOString().slice(0,10); }
+    saveData();
+    render();
+    showToast('Moved to your collection — tap it to fill in the details');
+  }
+
+  function resetDeleteStage(){
+    deleteStage = 0;
+    const btn = $('deleteBtn');
+    btn.textContent = deleteLabels[0];
+    btn.classList.remove('stage1','stage2');
+  }
+
+  function openModal(id){
+    editingId = id || null;
+    const p = id ? pairs.find(function(x){ return x.id===id; }) : null;
+    $('modalTitle').textContent = p ? 'Edit pair' : (currentTab==='wishlist' ? 'Add to wishlist' : 'Add a pair');
+    $('f_brand').value = p ? p.brand : 'Nike';
+    $('f_condition').value = p ? p.condition : 'DS';
+    $('f_model').value = p ? p.model : '';
+    $('f_colorway').value = p ? p.colorway : '';
+    $('f_size').value = p ? p.size : '';
+    $('f_sku').value = p ? p.sku : '';
+    $('f_paid').value = p ? p.paid : '';
+    $('f_value').value = p ? p.value : '';
+    $('f_date').value = p ? p.date : '';
+    $('f_box').value = p ? p.box : 'Original box';
+    $('f_notes').value = p ? p.notes : '';
+    $('f_image').value = '';
+    pendingImage = p ? (p.image || null) : null;
+    updateImagePreview();
+    resetDeleteStage();
+    $('deleteBtn').style.display = p ? 'inline-block' : 'none';
+    $('moveOwnedBtn').style.display = (p && p.wishlist) ? 'inline-block' : 'none';
+    overlay.classList.add('show');
+  }
+
+  function closeModal(){
+    overlay.classList.remove('show');
+    editingId = null;
+    pendingImage = null;
+    resetDeleteStage();
+  }
+
+  function saveCurrent(){
+    const model = $('f_model').value.trim();
+    if(!model){ showToast('Give the pair a model name'); return; }
+    const data = {
+      brand: $('f_brand').value,
+      condition: $('f_condition').value,
+      model: model,
+      colorway: $('f_colorway').value.trim(),
+      size: $('f_size').value.trim(),
+      sku: $('f_sku').value.trim(),
+      paid: parseFloat($('f_paid').value)||0,
+      value: parseFloat($('f_value').value)||0,
+      date: $('f_date').value,
+      box: $('f_box').value,
+      notes: $('f_notes').value.trim(),
+      image: pendingImage,
+      wishlist: editingId ? (pairs.find(function(x){return x.id===editingId;}).wishlist) : (currentTab==='wishlist')
+    };
+    if(editingId){
+      const idx = pairs.findIndex(function(x){ return x.id===editingId; });
+      pairs[idx] = Object.assign({}, pairs[idx], data);
+    }else{
+      pairs.push(Object.assign({id:uid(), added:Date.now()}, data));
+    }
+    saveData();
+    closeModal();
+    render();
+    showToast(editingId ? 'Pair updated' : 'Pair added to the rack');
+  }
+
+  function deleteCurrent(){
+    if(!editingId) return;
+    pairs = pairs.filter(function(x){ return x.id!==editingId; });
+    saveData();
+    closeModal();
+    render();
+    showToast('Pair removed');
+  }
+
+  function handleDeleteClick(){
+    deleteStage++;
+    const btn = $('deleteBtn');
+    if(deleteStage >= 3){
+      deleteCurrent();
+      return;
+    }
+    btn.textContent = deleteLabels[deleteStage];
+    btn.classList.remove('stage1','stage2');
+    btn.classList.add('stage' + deleteStage);
+  }
+
+  function moveOwnedFromModal(){
+    if(!editingId) return;
+    markOwned(editingId);
+    closeModal();
+  }
+
+  // ---------- app icon (drawn in-script, used for Add to Home Screen) ----------
+  function roundRectPath(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function generateAppIcon(){
+    const size = 512;
+    const canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    roundRectPath(ctx, 0, 0, size, size, 96);
+    const grad = ctx.createLinearGradient(0,0,size,size);
+    grad.addColorStop(0, '#8FC6F2');
+    grad.addColorStop(1, '#3E77AC');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    roundRectPath(ctx, size*0.13, size*0.20, size*0.74, size*0.60, 30);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    ctx.save();
+    roundRectPath(ctx, size*0.13, size*0.20, size*0.74, size*0.60, 30);
+    ctx.clip();
+    ctx.fillStyle = '#D62839';
+    ctx.fillRect(size*0.13, size*0.20, size*0.74, size*0.085);
+    ctx.restore();
+
+    ctx.fillStyle = '#14233A';
+    ctx.font = '700 ' + Math.round(size*0.30) + 'px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('V', size*0.5, size*0.615);
+
+    ctx.fillStyle = '#14233A';
+    let bx = size*0.21;
+    const by = size*0.70;
+    for(let i=0;i<13;i++){
+      const bw = 3 + (i%3)*2;
+      const bh = 12 + (i%4)*6;
+      ctx.fillRect(bx, by, bw, bh);
+      bx += bw + 5;
+    }
+
+    return canvas.toDataURL('image/png');
+  }
+
+  function applyAppIcon(){
+    try{
+      const dataUrl = generateAppIcon();
+
+      let icon = document.querySelector("link[rel~='icon']");
+      if(!icon){ icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }
+      icon.href = dataUrl;
+
+      let touch = document.querySelector("link[rel='apple-touch-icon']");
+      if(!touch){ touch = document.createElement('link'); touch.rel = 'apple-touch-icon'; document.head.appendChild(touch); }
+      touch.href = dataUrl;
+
+      const manifest = {
+        name: 'The Vault — Sneaker Collection',
+        short_name: 'The Vault',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#3E77AC',
+        theme_color: '#3E77AC',
+        icons: [{ src: dataUrl, sizes: '512x512', type: 'image/png' }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+      const manifestURL = URL.createObjectURL(manifestBlob);
+      let manifestLink = document.querySelector("link[rel='manifest']");
+      if(!manifestLink){ manifestLink = document.createElement('link'); manifestLink.rel = 'manifest'; document.head.appendChild(manifestLink); }
+      manifestLink.href = manifestURL;
+    }catch(e){
+      // icon generation is best-effort only, never block the app
+    }
+  }
+
+  // ---------- events ----------
+  $('openAdd').onclick = function(){ openModal(null); };
+  $('closeModal').onclick = closeModal;
+  $('cancelBtn').onclick = closeModal;
+  $('saveBtn').onclick = saveCurrent;
+  $('deleteBtn').onclick = handleDeleteClick;
+  $('moveOwnedBtn').onclick = moveOwnedFromModal;
+  overlay.onclick = function(e){ if(e.target===overlay) closeModal(); };
+  $('searchInput').oninput = render;
+  $('sortSel').onchange = render;
+
+  $('pickImageBtn').onclick = function(){ $('f_image').click(); };
+  $('removeImageBtn').onclick = function(){ pendingImage = null; $('f_image').value = ''; updateImagePreview(); };
+  $('f_image').onchange = function(e){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    resizeImage(file).then(function(dataUrl){
+      pendingImage = dataUrl;
+      updateImagePreview();
+    }).catch(function(){
+      showToast('Could not read that image');
+    });
+  };
+
+  $('tabCollection').onclick = function(){
+    currentTab='collection'; activeBrandFilter='All';
+    $('tabCollection').classList.add('active'); $('tabWishlist').classList.remove('active');
+    $('openAdd').textContent='+ Add Pair'; render();
+  };
+  $('tabWishlist').onclick = function(){
+    currentTab='wishlist'; activeBrandFilter='All';
+    $('tabWishlist').classList.add('active'); $('tabCollection').classList.remove('active');
+    $('openAdd').textContent='+ Add to Wishlist'; render();
+  };
+
+  applyAppIcon();
+  loadData();
+})();
+</script>
+</body>
+</html>
